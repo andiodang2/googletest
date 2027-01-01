@@ -3895,6 +3895,13 @@ TestEventRepeater::~TestEventRepeater() {
 }
 
 void TestEventRepeater::Append(TestEventListener* listener) {
+  // The repeater owns each listener and deletes it in its destructor, so
+  // registering the same listener twice would deliver every event twice
+  // and delete the listener twice. Ignore duplicate registrations.
+  if (std::find(listeners_.begin(), listeners_.end(), listener) !=
+      listeners_.end()) {
+    return;
+  }
   listeners_.push_back(listener);
 }
 

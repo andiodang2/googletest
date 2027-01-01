@@ -6924,6 +6924,18 @@ TEST(TestEventListenersTest, DestructionWorks) {
 
 // Tests that a listener Append'ed to a TestEventListeners list starts
 // receiving events.
+TEST(TestEventListenersTest, AppendIgnoresDuplicateListener) {
+  TestEventListeners listeners;
+  bool is_destroyed = false;
+  TestListener* listener = new TestListener(&is_destroyed);
+  listeners.Append(listener);
+  listeners.Append(listener);
+  EXPECT_EQ(listener, listeners.Release(listener));
+  EXPECT_EQ(nullptr, listeners.Release(listener));
+  delete listener;
+  EXPECT_TRUE(is_destroyed);
+}
+
 TEST(TestEventListenersTest, Append) {
   int on_start_counter = 0;
   bool is_destroyed = false;
